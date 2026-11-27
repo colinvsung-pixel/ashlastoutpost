@@ -1,5 +1,7 @@
 # Ashfall: Last Outpost
 
+*The world ended. Your outpost doesn't have to.*
+
 A post-apocalyptic base-building survival strategy game that runs in the browser. Build up your outpost by day, then hold the fence against the horde every night.
 
 Everything — buildings, zombies, effects, music and sound — is drawn and synthesized in code. There are no image or audio files.
@@ -66,3 +68,7 @@ Everything — buildings, zombies, effects, music and sound — is drawn and syn
 | `js/ui.js` | Panels, HUD, mini-game |
 | `js/audio.js` | Synthesized sound effects and music |
 | `js/main.js` | Startup and main loop |
+
+## License
+
+Released under the GNU General Public License v3.0. See [LICENSE](LICENSE).
