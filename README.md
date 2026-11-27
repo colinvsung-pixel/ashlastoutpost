@@ -2,6 +2,8 @@
 
 *The world ended. Your outpost doesn't have to.*
 
+### [▶ Play online](https://colinvsung-pixel.github.io/ashlastoutpost/)
+
 A post-apocalyptic base-building survival strategy game that runs in the browser. Build up your outpost by day, then hold the fence against the horde every night.
 
 Everything — buildings, zombies, effects, music and sound — is drawn and synthesized in code. There are no image or audio files.
@@ -22,7 +24,7 @@ Everything — buildings, zombies, effects, music and sound — is drawn and syn
 
 ## Play
 
-**Online:** _(link coming soon)_
+**Online:** <https://colinvsung-pixel.github.io/ashlastoutpost/>. Works in any modern browser on PC, Mac or phone. Your progress is saved in that browser; use ⬇ Export save / ⬆ Import save in the menu to move it to another device.
 
 **Locally:** the game needs to be served over HTTP.
 
