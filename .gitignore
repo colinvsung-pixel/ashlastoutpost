@@ -1,0 +1,9 @@
+# Exported game saves (personal progress — keep them local)
+ashfall-*.json
+
+# Local tool settings
+.claude/
+
+# OS clutter
+Thumbs.db
+.DS_Store

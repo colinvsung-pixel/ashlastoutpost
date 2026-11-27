@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Ashfall: Last Outpost</title>
+<link rel="stylesheet" href="style.css?v=50">
+</head>
+<body>
+  <div id="topbar">
+    <div class="res" id="r-food"><span class="i">🌽</span><div><span class="v">0</span><span class="rate"></span></div><div class="capbar"></div></div>
+    <div class="res" id="r-wood"><span class="i">🪵</span><div><span class="v">0</span><span class="rate"></span></div><div class="capbar"></div></div>
+    <div class="res" id="r-steel"><span class="i">⚙️</span><div><span class="v">0</span><span class="rate"></span></div><div class="capbar"></div></div>
+    <div class="res mini" id="r-surv" title="Survivors / capacity"><span class="i">👥</span><span class="v">0</span></div>
+    <div class="res mini" id="r-troops" title="Troops / capacity"><span class="i">🪖</span><span class="v">0</span></div>
+    <div class="res mini" id="r-power" title="Base defense power"><span class="i">🛡️</span><span class="v">0</span></div>
+    <div class="res mini" id="r-tokens" title="Radio Tokens (recruit heroes)"><span class="i">📻</span><span class="v">0</span></div>
+    <div id="clock">☀️ Day 1</div>
+    <button id="btn-pause" title="Pause (P)">⏸</button>
+  </div>
+
+  <div id="stage">
+    <canvas id="game"></canvas>
+    <div id="title-tag">ASHFALL <span>Last Outpost</span></div>
+    <div id="quest"></div>
+    <div id="horde-warning" class="hidden"></div>
+    <div id="abilities" class="hidden"></div>
+    <div id="event-card" class="hidden"></div>
+    <div id="queue"></div>
+    <div id="ticker"></div>
+    <div id="side">
+      <button class="side-btn" id="btn-view"><span>🗺️</span>World</button>
+      <button class="side-btn" id="btn-heroes"><span>🦸</span>Heroes</button>
+      <button class="side-btn" id="btn-army"><span>🪖</span>Army</button>
+      <button class="side-btn" id="btn-research"><span>🔬</span>Research</button>
+      <button class="side-btn" id="btn-menu"><span>☰</span>Menu</button>
+    </div>
+  </div>
+
+  <div id="modal" class="hidden">
+    <div id="modal-box">
+      <div id="modal-head"><div id="modal-title"></div><button id="modal-close">✕</button></div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+  <div id="toasts"></div>
+
+  <script src="js/data.js?v=50"></script>
+  <script src="js/audio.js?v=50"></script>
+  <script src="js/game.js?v=50"></script>
+  <script src="js/events.js?v=50"></script>
+  <script src="js/sprites.js?v=50"></script>
+  <script src="js/buildings.js?v=50"></script>
+  <script src="js/towers.js?v=50"></script>
+  <script src="js/render.js?v=50"></script>
+  <script src="js/ui.js?v=50"></script>
+  <script src="js/main.js?v=50"></script>
+</body>
+</html>
