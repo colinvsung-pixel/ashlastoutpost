@@ -414,10 +414,6 @@ Your best-night record (Night ${bestNightRecord()}) and your save slots are kept
         <li>During the attack use the ability bar: 🔥 Flare Strike, 🧱 Emergency Repair, 📢 Rally and ✈️ Air Strike (keys 1–4) each add bonus defense for the night and can turn a losing night into a win. A stronger fence at dawn also means more salvage.</li>
         <li>Use the World map to raid Zombie Nests and Supply Caches with your hero squad. Abominations drop Radio Tokens.</li>
         <li>Radio Tokens recruit new heroes.</li>`));
-      body.appendChild(el('h3', null, 'Recent events'));
-      const log = el('div', 'log');
-      for (const l of S.log.slice(0, 25)) log.appendChild(el('div', 'tick ' + l.kind, l.text));
-      body.appendChild(log);
       body.appendChild(el('h3', null, 'Stats'));
       body.appendChild(el('p', 'goal-line', `🏅 Best night survived: <b>Night ${S.stats.bestNight || 0}</b> this run · All-time record: <b>Night ${bestNightRecord()}</b>`));
       body.appendChild(el('p', 'small', `Day ${S.cycle.day} · Nights survived ${S.stats.nights} · Nests cleared ${S.stats.nests} · Highest nest Lv.${S.stats.maxNest} · Abominations ${S.stats.bosses} · Zombies killed ~${fmt(S.stats.kills)}`));
@@ -430,6 +426,10 @@ Your best-night record (Night ${bestNightRecord()}) and your save slots are kept
       body.appendChild(btn('⬇ Export save', exportToFile, 'good'));
       body.appendChild(btn('⬆ Import save', importFromFile, ''));
       body.appendChild(btn('🗑 Reset game', () => { if (confirm('Erase your outpost and start over?')) { resetGame(); close(); api.toast('New game started.'); } }, 'danger'));
+      body.appendChild(el('h3', null, 'Recent events'));
+      const log = el('div', 'log');
+      for (const l of S.log.slice(0, 25)) log.appendChild(el('div', 'tick ' + l.kind, l.text));
+      body.appendChild(log);
     });
   }
 
