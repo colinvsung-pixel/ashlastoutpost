@@ -577,10 +577,11 @@ Your best-night record (Night ${bestNightRecord()}) and your save slots are kept
     const q = currentQuest(), qb = $('#quest');
     if (q) {
       const done = q.check(S);
-      const key = S.questIdx + ':' + done;
+      const pr = q.progress ? q.progress(S) : null, have = pr ? Math.min(pr[0], pr[1]) : 0;
+      const key = S.questIdx + ':' + done + ':' + have;
       if (qb.dataset.key !== key) {
         qb.dataset.key = key;
-        qb.innerHTML = `<div class="q-label">📜 Objective <span class="q-num">${S.questIdx + 1}/${QUESTS.length}</span></div><div class="q-text">${q.text}</div><div class="q-rew">Reward: ${costStr(q.reward)}</div>${done ? '<button class="btn primary small-btn" id="q-claim">🎁 Claim</button>' : '<button class="btn small-btn" id="q-go">➜ Go</button>'}`;
+        qb.innerHTML = `<div class="q-label">📜 Objective <span class="q-num">${S.questIdx + 1}/${QUESTS.length}</span></div><div class="q-text">${q.text}</div>${pr ? `<div class="q-prog"><span class="q-bar"><span style="width:${have / pr[1] * 100}%"></span></span> ${have}/${pr[1]}</div>` : ''}<div class="q-rew">Reward: ${costStr(q.reward)}</div>${done ? '<button class="btn primary small-btn" id="q-claim">🎁 Claim</button>' : '<button class="btn small-btn" id="q-go">➜ Go</button>'}`;
         if (!done) qb.querySelector('#q-go').onclick = () => questGo(q);
       }
       qb.classList.toggle('done', done);
@@ -659,7 +660,9 @@ Your best-night record (Night ${bestNightRecord()}) and your save slots are kept
       }
     }
     Render.focusNode(target); // marked with a beacon; the player taps it to open the attack panel
-    api.toast((note ? note + ' ' : '') + 'Tap the marked target to attack.');
+    const q = currentQuest(), pr = q && q.progress && q.text.toLowerCase() === t ? q.progress(S) : null;
+    const cnt = pr && !/lv\.\d+/.test(t) ? ` Any nest counts (${Math.min(pr[0], pr[1])}/${pr[1]} cleared).` : '';
+    api.toast((note ? note + ' ' : '') + 'Tap the marked target to attack.' + cnt);
   }
 
   // ---------- Daytime event card ----------

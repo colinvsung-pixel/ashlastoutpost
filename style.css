@@ -39,6 +39,9 @@ body.world-mode #title-tag::after { content: ' · WORLD MAP'; font-size: 11px; l
 .q-label { font-size: 11px; color: #e8c341; text-transform: uppercase; letter-spacing: 1px; }
 .q-text { font-weight: 600; margin: 3px 0; }
 .q-rew { font-size: 12px; color: #c9b58f; }
+.q-prog { font-size: 12px; color: #e8dcc0; display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+.q-bar { flex: 1; height: 6px; background: #2a2418; border-radius: 3px; overflow: hidden; }
+.q-bar > span { display: block; height: 100%; background: #7fbf5a; }
 #quest .btn { margin-top: 6px; width: 100%; }
 
 #horde-warning { position: absolute; left: 50%; top: 40px; transform: translateX(-50%); background: rgba(90,20,15,.92); border: 1px solid #e0523f; padding: 8px 16px; border-radius: 20px; font-weight: 600; animation: pulse2 1s infinite alternate; white-space: nowrap; }
