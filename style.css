@@ -92,6 +92,7 @@ body.world-mode #title-tag::after { content: ' · WORLD MAP'; font-size: 11px; l
 
 .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0; }
 .row input[type=range] { flex: 1; min-width: 120px; accent-color: #d98f2b; }
+.hero-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
 .cost { display: inline-flex; gap: 8px; flex-wrap: wrap; }
 .cost .c { white-space: nowrap; }
 .cost .c.short { color: #ff6a55; }

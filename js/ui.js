@@ -305,13 +305,34 @@ const UI = (() => {
       const info = el('div', 'stats');
       info.innerHTML = `<div><div class="muted small">Enemy power</div><div class="enemy">☠️ ${fmt(en)}</div></div><div><div class="muted small">Possible loot</div>${costHTML(loot)}${n.kind === 'nest' ? ' <span class="muted small">+12% 📻</span>' : ''}</div><div><div class="muted small">March</div>⏱ ${fmtTime(marchTime(n))}</div>`;
       body.appendChild(info);
-      if (S.world.march) {
-        body.appendChild(el('p', 'warn', 'Your squad is already on an expedition.'));
-        if (S.world.march.phase === 'out') body.appendChild(btn('↩ Recall Squad', () => { recallMarch(); close(); }, 'wide'));
+      const here = S.world.marches.find(m => m.nodeId === n.id && m.phase === 'out');
+      if (here) {
+        body.appendChild(el('p', 'warn', `🚙 Car ${here.id} is on its way here.`));
+        body.appendChild(btn('↩ Recall Car', () => { recallMarch(here.id); close(); }, 'wide'));
         return;
       }
-      const heroes = S.squad.filter(k => heroOwned(k));
-      body.appendChild(el('p', null, `Squad: ${heroes.length ? heroes.map(k => `${HEROES[k].icon} ${HEROES[k].name}`).join(', ') : '<span class="warn">no heroes</span>'} <a href="#" id="edit-squad">edit</a>`));
+      if (freeCars() <= 0) {
+        body.appendChild(el('p', 'warn', `Both expedition cars are out. Wait for one to return.`));
+        return;
+      }
+      body.appendChild(el('p', 'muted small', `🚙 Cars available: <b>${freeCars()}/${MARCH_SLOTS}</b>`));
+      // heroes for this car: anyone at home, up to 3 (starts with your squad)
+      const heroes = defaultTeam();
+      const home = S.heroes.filter(h => heroAtHome(h.key));
+      const chips = el('div', 'hero-pick');
+      body.appendChild(el('div', 'small', 'Heroes for this car (max 3) · <a href="#" id="edit-squad">set default squad</a>'));
+      if (!home.length) chips.appendChild(el('span', 'warn small', 'All heroes are out on expeditions.'));
+      for (const h of home) {
+        const d = HEROES[h.key], c = el('button', 'btn small-btn' + (heroes.includes(h.key) ? ' good' : ''), `${d.icon} ${d.name}`);
+        c.onclick = () => {
+          const i = heroes.indexOf(h.key);
+          if (i >= 0) heroes.splice(i, 1);
+          else { if (heroes.length >= 3) return api.toast('A car holds at most 3 heroes.', 'bad'); heroes.push(h.key); }
+          c.classList.toggle('good', i < 0); upd();
+        };
+        chips.appendChild(c);
+      }
+      body.appendChild(chips);
       const ht = homeTroops(), sel = {};
       const chanceEl = el('div', 'chance');
       const upd = () => {
@@ -332,7 +353,7 @@ const UI = (() => {
       upd();
       body.appendChild(chanceEl);
       body.appendChild(el('p', 'muted small', 'Troops left at home still defend the outpost at night.'));
-      body.appendChild(btn('⚔️ Attack', () => { sendMarch(n.id, sel); if (S.world.march) close(); }, 'primary wide'));
+      body.appendChild(btn('⚔️ Attack', () => { if (sendMarch(n.id, sel, heroes)) close(); }, 'primary wide'));
       body.querySelector('#edit-squad').onclick = e => { e.preventDefault(); heroesPanel(); };
     });
   }
@@ -412,7 +433,7 @@ Your best-night record (Night ${bestNightRecord()}) and your save slots are kept
         <li>During the day, events appear on the left (traders, refugees, raiders, radio signals, supply drops, locked crates). A 🔒 Locked Military Crate is a lockpicking mini-game: the more pins you set, the better the prize you choose — including ⚡ Haste, which finishes a building upgrade instantly. Choose before dusk — each choice has a cost or a risk.</li>
         <li>Some nights are special and are announced at dawn (next to the clock): 🏃 Runner, 🦍 Brute and 🌫️ Fog nights favour different towers, and every 10th night is a 🩸 Blood Moon with a stronger horde and double salvage.</li>
         <li>During the attack use the ability bar: 🔥 Flare Strike, 🧱 Emergency Repair, 📢 Rally and ✈️ Air Strike (keys 1–4) each add bonus defense for the night and can turn a losing night into a win. A stronger fence at dawn also means more salvage.</li>
-        <li>Use the World map to raid Zombie Nests and Supply Caches with your hero squad. Abominations drop Radio Tokens.</li>
+        <li>Use the World map to raid Zombie Nests and Supply Caches with your hero squad. You have ${MARCH_SLOTS} expedition cars, so two squads can be out at once; pick each car's heroes when you attack. Abominations drop Radio Tokens.</li>
         <li>Radio Tokens recruit new heroes.</li>`));
       body.appendChild(el('h3', null, 'Stats'));
       body.appendChild(el('p', 'goal-line', `🏅 Best night survived: <b>Night ${S.stats.bestNight || 0}</b> this run · All-time record: <b>Night ${bestNightRecord()}</b>`));
@@ -597,8 +618,7 @@ Your best-night record (Night ${bestNightRecord()}) and your save slots are kept
     if (S.haste > 0) h += `<div class="qi haste-count" title="Tap a building being upgraded, then Use Haste">⚡ Haste ×${S.haste}</div>`;
     if (S.trainJob) h += `<div class="qi">🪖 Training ${S.trainJob.count} <b>${fmtTime((S.trainJob.end - now()) / 1000)}</b></div>`;
     if (S.researchJob) h += `<div class="qi">🔬 ${TECHS[S.researchJob.key].name} <b>${fmtTime((S.researchJob.end - now()) / 1000)}</b></div>`;
-    const m = S.world.march;
-    if (m) h += `<div class="qi march">🚙 ${m.phase === 'out' ? 'Marching' : 'Returning'} <b>${fmtTime((m.end - now()) / 1000)}</b></div>`;
+    for (const m of S.world.marches) h += `<div class="qi march">🚙 ${m.phase === 'out' ? 'Marching' : 'Returning'} <b>${fmtTime((m.end - now()) / 1000)}</b></div>`;
     if (qu.innerHTML !== h) {
       qu.innerHTML = h;
       qu.querySelectorAll('[data-bid]').forEach(e => e.onclick = () => {

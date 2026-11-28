@@ -1052,14 +1052,13 @@ const Render = (() => {
     ctx.strokeStyle = 'rgba(120,200,255,0.25)'; ctx.lineWidth = 3; ctx.setLineDash([10, 8]);
     ctx.beginPath(); ctx.arc(BASE_POS.x, BASE_POS.y, 120, 0, 7); ctx.stroke(); ctx.setLineDash([]);
     // march line
-    const m = S.world.march;
-    if (m) {
+    for (const m of S.world.marches) {
       ctx.strokeStyle = m.phase === 'out' ? 'rgba(120,220,120,0.8)' : 'rgba(240,220,120,0.8)';
       ctx.lineWidth = 3; ctx.setLineDash([8, 8]); ctx.lineDashOffset = -time * 30;
       ctx.beginPath(); ctx.moveTo(BASE_POS.x, BASE_POS.y); ctx.lineTo(m.target.x, m.target.y); ctx.stroke(); ctx.setLineDash([]);
     }
     // nodes
-    const myP = armyPower(S.squad, homeTroops());
+    const myP = armyPower(defaultTeam(), homeTroops());
     for (const n of S.world.nodes) {
       const ch = winChance(myP, nodePower(n));
       const ring = ch > 0.75 ? '#5fd35f' : ch > 0.4 ? '#e8c341' : '#e0523f';
@@ -1103,8 +1102,8 @@ const Render = (() => {
     ctx.beginPath(); ctx.arc(BASE_POS.x, BASE_POS.y, 38, 0, 7); ctx.fill(); ctx.stroke();
     ctx.font = '40px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🏰', BASE_POS.x, BASE_POS.y);
     ctx.fillStyle = '#7ec8ff'; ctx.font = 'bold 13px sans-serif'; ctx.fillText(`Your Outpost · HQ ${hq()}`, BASE_POS.x, BASE_POS.y + 54);
-    // squad marker
-    if (m) {
+    // expedition cars
+    for (const m of S.world.marches) {
       const p = clamp((now() - m.start) / (m.dur * 1000), 0, 1);
       const f = m.phase === 'out' ? p : 1 - p;
       const sx = BASE_POS.x + (m.target.x - BASE_POS.x) * f, sy = BASE_POS.y + (m.target.y - BASE_POS.y) * f;

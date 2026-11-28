@@ -17,6 +17,7 @@ const COLLECT_CYCLE = 6;  // seconds for a production building's ring to fill an
 
 // Win goal: hold out until night WIN_NIGHT, when the Final Horde attacks. Beat it to win.
 const WIN_NIGHT = 30;
+const MARCH_SLOTS = 2; // expedition cars: squads that can be out on the world map at once
 const FINAL_HORDE_MULT = 1.3; // the Final Horde is this much stronger than a normal night 30
 // Horde growth: +26% a night early on, then it slows so late-game building can keep up.
 const HORDE_EARLY_GROWTH = 1.26;

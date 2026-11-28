@@ -32,7 +32,7 @@ function newGame() {
     trainJob: null,
     heroes: [{ key: 'bram', level: 1, stars: 0 }],
     squad: ['bram'],
-    world: { nodes: [], march: null, nextId: 1 },
+    world: { nodes: [], marches: [], nextId: 1 },
     cycle: { day: 1, t: 0, nightResolved: false },
     questIdx: 0,
     stats: { trained: 0, nests: 0, maxNest: 0, bosses: 0, nights: 0, kills: 0, bestNight: 0 },
@@ -66,6 +66,7 @@ function loadGame() {
     S = s;
     for (const k in TECHS) if (S.research[k] == null) S.research[k] = 0;
     if (!S.woundedT) S.woundedT = { t1: S.wounded || 0, t2: 0, t3: 0 };
+    migrateMarches(S);
     clampTimers();
     migrateBalance();
     if (!S.runId) S.runId = Math.random().toString(36).slice(2, 10);
@@ -118,13 +119,19 @@ function resetGame() { localStorage.removeItem(SAVE_KEY); newGame(); saveGame();
 
 // ---------- Pause support ----------
 // Jobs finish at wall-clock timestamps; while paused we push them forward so nothing advances.
+// Old saves had one march (S.world.march); now a list of expedition cars.
+function migrateMarches(s) {
+  if (s.world.marches) return;
+  s.world.marches = s.world.march ? [{ id: 1, ...s.world.march }] : [];
+  delete s.world.march;
+}
 function shiftTimers(ms) {
   if (!S || ms <= 0) return;
+  migrateMarches(S);
   for (const b of S.buildings) if (b.job) b.job.end += ms;
   if (S.trainJob) S.trainJob.end += ms;
   if (S.researchJob) S.researchJob.end += ms;
-  const m = S.world.march;
-  if (m) { m.start += ms; m.end += ms; }
+  for (const m of S.world.marches) { m.start += ms; m.end += ms; }
   clampTimers();
 }
 // Safety net: a job can never have more time left than its full duration.
@@ -135,8 +142,9 @@ function clampTimers() {
   const fix = j => { if (j && j.total > 0 && j.end - t > j.total * 1000) j.end = t + j.total * 1000; };
   for (const b of S.buildings) fix(b.job);
   fix(S.trainJob); fix(S.researchJob);
-  const m = S.world.march;
-  if (m && m.dur > 0 && m.end - t > m.dur * 1000) { m.end = t + m.dur * 1000; m.start = m.end - m.dur * 1000; }
+  migrateMarches(S);
+  for (const m of S.world.marches)
+    if (m.dur > 0 && m.end - t > m.dur * 1000) { m.end = t + m.dur * 1000; m.start = m.end - m.dur * 1000; }
 }
 
 // ---------- Export / import ----------
@@ -261,7 +269,11 @@ function clinicLevel() { const b = S.buildings.find(b => b.type === 'clinic'); r
 function workshopLevel() { const b = S.buildings.find(b => b.type === 'workshop'); return b ? b.level : 0; }
 function troopCap() { const L = barracksLevel(); return L ? 15 + 20 * L : 0; }
 function totalTroops() { return S.troops.t1 + S.troops.t2 + S.troops.t3; }
-function marchingTroops() { const m = S.world.march; if (!m) return { t1: 0, t2: 0, t3: 0 }; return m.troops; }
+function marchingTroops() {
+  const o = { t1: 0, t2: 0, t3: 0 };
+  for (const m of S.world.marches) for (const k in o) o[k] += m.troops[k];
+  return o;
+}
 function homeTroops() { const m = marchingTroops(); return { t1: S.troops.t1 - m.t1, t2: S.troops.t2 - m.t2, t3: S.troops.t3 - m.t3 }; }
 function woundedCap() { return clinicLevel() * 15; }
 function troopPower(tier) { return TROOPS.find(t => t.key === tier).power * (1 + 0.07 * S.research.weapons); }
@@ -308,10 +320,16 @@ function levelUpHero(key) {
   Sound.play('levelup');
   UI.toast(`${HEROES[key].name} reached Lv.${h.level}!`, 'good');
 }
-function heroMarching(k) { return S.world.march && S.world.march.heroes.includes(k); }
+function heroMarching(k) { return S.world.marches.some(m => m.heroes.includes(k)); }
+// Heroes a new expedition takes by default: the squad members at home, else the strongest heroes at home.
+function defaultTeam() {
+  const home = S.squad.filter(k => heroAtHome(k));
+  if (home.length) return home;
+  return S.heroes.filter(h => !heroMarching(h.key)).sort((a, b) => heroPower(b).total - heroPower(a).total).slice(0, 3).map(h => h.key);
+}
+function freeCars() { return MARCH_SLOTS - S.world.marches.length; }
 function heroAtHome(k) { return heroOwned(k) && !heroMarching(k); }
 function toggleSquad(key) {
-  if (S.world.march) return UI.toast('Cannot change the squad while it is marching.', 'bad');
   const i = S.squad.indexOf(key);
   if (i >= 0) S.squad.splice(i, 1);
   else { if (S.squad.length >= 3) return UI.toast('A squad holds at most 3 heroes.', 'bad'); S.squad.push(key); }
@@ -326,7 +344,7 @@ function recruitHero() {
   const owned = heroOwned(key);
   let dup = false;
   if (owned) { if (owned.stars < 5) owned.stars++; else grant({ steel: 500 }); dup = true; }
-  else { S.heroes.push({ key, level: 1, stars: 0 }); if (S.squad.length < 3 && !S.world.march) S.squad.push(key); }
+  else { S.heroes.push({ key, level: 1, stars: 0 }); if (S.squad.length < 3) S.squad.push(key); }
   addLog(`Radio contact! ${HEROES[key].name} (${rarity}) ${dup ? 'gained a star' : 'joined the outpost'}.`, 'good');
   return { key, dup };
 }
@@ -673,18 +691,22 @@ function winChance(my, enemy) {
   const ratio = my / enemy;
   return clamp(0.5 + (ratio - 1) * 1.1, 0.03, 0.98);
 }
-function sendMarch(nodeId, troops) {
-  if (S.world.march) return UI.toast('Your squad is already out.', 'bad');
-  const n = S.world.nodes.find(x => x.id === nodeId); if (!n) return;
-  const heroes = S.squad.filter(k => heroOwned(k));
+// Returns true when a car set off.
+function sendMarch(nodeId, troops, team) {
+  if (freeCars() <= 0) return UI.toast(`Both cars are out. Wait for one to return.`, 'bad'), false;
+  const n = S.world.nodes.find(x => x.id === nodeId); if (!n) return false;
+  if (S.world.marches.some(m => m.nodeId === nodeId && m.phase === 'out')) return UI.toast('A car is already heading there.', 'bad'), false;
+  const heroes = (team || defaultTeam()).filter(k => heroAtHome(k)).slice(0, 3);
   const t = { t1: Math.floor(troops.t1 || 0), t2: Math.floor(troops.t2 || 0), t3: Math.floor(troops.t3 || 0) };
   const ht = homeTroops();
   for (const k in t) t[k] = clamp(t[k], 0, ht[k]);
-  if (!heroes.length && !(t.t1 + t.t2 + t.t3)) return UI.toast('Send at least one hero or troop.', 'bad');
+  if (!heroes.length && !(t.t1 + t.t2 + t.t3)) return UI.toast('Send at least one hero or troop.', 'bad'), false;
   const mt = marchTime(n);
-  S.world.march = { nodeId, heroes, troops: t, phase: 'out', start: now(), end: now() + mt * 1000, dur: mt, target: { x: n.x, y: n.y }, result: null };
+  const id = Math.max(0, ...S.world.marches.map(m => m.id)) + 1;
+  S.world.marches.push({ id, nodeId, heroes, troops: t, phase: 'out', start: now(), end: now() + mt * 1000, dur: mt, target: { x: n.x, y: n.y }, result: null });
   addLog(`Squad deployed to ${nodeName(n)} Lv.${n.level}.`);
   Sound.play('march');
+  return true;
 }
 function nodeName(n) { return n.kind === 'boss' ? 'Abomination' : n.kind === 'cache' ? `Supply Cache (${n.res})` : 'Zombie Nest'; }
 function resolveBattle(m) {
@@ -737,10 +759,10 @@ function finishMarch(m) {
     UI.battleReport(r);
     addLog(r.win ? `Victory at ${r.name} Lv.${r.level}! Loot: ${costStr(r.loot)}` : `Defeat at ${r.name} Lv.${r.level}. The squad retreated.`, r.win ? 'good' : 'bad');
   }
-  S.world.march = null;
+  S.world.marches = S.world.marches.filter(x => x !== m);
 }
-function recallMarch() {
-  const m = S.world.march; if (!m || m.phase !== 'out') return;
+function recallMarch(id) {
+  const m = S.world.marches.find(x => x.id === id); if (!m || m.phase !== 'out') return;
   const elapsed = (now() - m.start) / 1000;
   m.phase = 'back'; m.start = now(); m.end = now() + elapsed * 1000; m.dur = elapsed; m.result = null;
   addLog('Squad recalled.');
@@ -896,8 +918,8 @@ function tick(dt) {
     Sound.play('complete');
   }
   // march
-  const m = S.world.march;
-  if (m && t >= m.end) {
+  for (const m of [...S.world.marches]) {
+    if (t < m.end) continue;
     if (m.phase === 'out') {
       resolveBattle(m);
       const back = m.dur;
