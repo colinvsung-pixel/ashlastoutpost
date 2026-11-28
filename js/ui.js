@@ -444,6 +444,7 @@ Your best-night record (Night ${bestNightRecord()}) and your save slots are kept
       body.appendChild(el('h3', null, 'Game'));
       body.appendChild(el('p', 'muted small', 'Your outpost auto-saves in this browser. Use the save slots to keep up to 3 snapshots you can go back to. Export to a file to back it up or move it to another browser or computer.'));
       body.appendChild(btn('💾 Save / Load slots', slotsPanel, 'primary'));
+      body.appendChild(btn('🚪 Save & Quit', saveAndQuit, ''));
       body.appendChild(btn('⬇ Export save', exportToFile, 'good'));
       body.appendChild(btn('⬆ Import save', importFromFile, ''));
       body.appendChild(btn('🗑 Reset game', () => { if (confirm('Erase your outpost and start over?')) { resetGame(); close(); api.toast('New game started.'); } }, 'danger'));
@@ -872,6 +873,29 @@ Your best-night record (Night ${bestNightRecord()}) and your save slots are kept
   api.startScreen = startScreen;
 
   // ---------- Pause ----------
+  // Save & Quit: saves, freezes the game, then closes the window. A desktop build closes the app
+  // (window.close, or a wrapper's ashfallDesktop.quit); a browser tab can't close itself, so it shows a
+  // "saved, you can close this tab" screen instead.
+  function saveAndQuit() {
+    close(); endMove();
+    saveGame(); Game.setHeld(true); Sound.suspend();
+    if (window.ashfallDesktop && typeof window.ashfallDesktop.quit === 'function') return window.ashfallDesktop.quit();
+    window.close();
+    setTimeout(() => {
+      let ov = $('#quit-overlay');
+      if (!ov) {
+        ov = el('div', null); ov.id = 'quit-overlay';
+        ov.innerHTML = `<div class="pause-box"><div class="pause-title">💾 SAVED</div>
+          <div>Your outpost is saved. You can close this tab now.</div>
+          <div class="muted small">While you're away, production keeps running for up to 8 hours.</div>
+          <button class="btn primary start-btn" id="btn-unquit">▶ Keep playing</button></div>`;
+        document.body.appendChild(ov);
+        ov.querySelector('#btn-unquit').onclick = () => { ov.classList.add('hidden'); Sound.resume(); Game.setHeld(false); };
+      }
+      ov.classList.remove('hidden');
+    }, 250);
+  }
+
   api.showPaused = on => {
     $('#btn-pause').textContent = on ? '▶' : '⏸';
     $('#btn-pause').classList.toggle('on', on);

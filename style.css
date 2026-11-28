@@ -216,10 +216,11 @@ body.world-mode #title-tag::after { content: ' · WORLD MAP'; font-size: 11px; l
   color: #f1dfba; font-size: 16px; cursor: pointer; flex-shrink: 0; }
 #btn-pause:hover { border-color: #e8c341; }
 #btn-pause.on { background: linear-gradient(#d98f2b, #a8641a); border-color: #f0b55a; color: #fff; }
-#pause-overlay { position: fixed; inset: 52px 0 0 0; z-index: 25; display: flex; align-items: center; justify-content: center;
+#pause-overlay, #quit-overlay { position: fixed; inset: 52px 0 0 0; z-index: 25; display: flex; align-items: center; justify-content: center;
   background: rgba(8,8,12,.55); backdrop-filter: grayscale(.7) blur(1.5px); animation: fadein .2s; }
 .pause-box { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 26px 40px;
   background: rgba(34,28,22,.92); border: 2px solid #6e5a3e; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,.7); }
+#quit-overlay { inset: 0; z-index: 60; background: rgba(8,8,12,.8); }
 .pause-title { font-size: 40px; font-weight: 900; letter-spacing: 8px; color: #f0c473; text-shadow: 0 3px 0 #000; }
 
 .fence-bar { display: inline-block; vertical-align: middle; width: 110px; height: 9px; margin: 0 4px 0 10px; background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.25); border-radius: 5px; overflow: hidden; }
